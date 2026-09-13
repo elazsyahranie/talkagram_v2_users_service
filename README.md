@@ -36,16 +36,16 @@ The following message patterns define the operations that can be requested by ot
   Delete the authenticated user's own account.
 
 ### Design Note
-Some message patterns could technically be merged. For example, usersGetProfile and usersGetDetail both retrieve user data, while usersDelete and usersDeleteForAdmin both delete a user.
+Some message patterns could technically be merged. For example, `usersGetProfile` and `usersGetDetail` both retrieve user data, while `usersDelete` and `usersDeleteForAdmin` both delete a user.
 
 They are kept as separate message patterns to distinguish self-service operations from administrative operations and to make the Users Service's logs easier to understand and trace.
 
 For self-service operations, the user ID is obtained from the authenticated user's JWT. For operations targeting another user, such as administrative deletion or retrieving a user's details, the ID is provided by the request.
 
 ## Enviromental Variables 
-Each service contains its environment variables in a .env file. The .env file should be included in `.gitignore`, especially when the repository is public, to prevent sensitive information or credentials from being exposed.
+Each service contains its environment variables in a `.env` file. The `.env` file should be included in `.gitignore`, especially when the repository is public, to prevent sensitive information or credentials from being exposed.
 
-The Users Service .env file contains the following variables:
+The Users Service `.env` file contains the following variables:
 ```
 PORT=
 GATEWAY=
@@ -150,10 +150,10 @@ Controllers and gateways should primarily handle communication.
 flowchart TD
     Controller[Controller]
     Service[Service]
-    Repository[Repository]
+    Database[Database]
 
     Controller --> Service
-    Service --> Repository
+    Service --> Database
 ```
 
 Avoid putting business logic directly inside controllers or gateways.

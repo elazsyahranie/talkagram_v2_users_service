@@ -98,13 +98,13 @@ export class UsersService {
       where: {
         OR: [
           {
-            email: requestBody.email,
+            email: requestBody.identifier,
           },
           {
-            phone: requestBody.phone,
+            phone: requestBody.identifier,
           },
           {
-            username: requestBody.username,
+            username: requestBody.identifier,
           },
         ],
       },

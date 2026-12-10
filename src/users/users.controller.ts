@@ -15,6 +15,7 @@ import {
   // ClientProxy
 } from '@nestjs/microservices';
 import { GetUserResult, GetUsersResult } from './dto/get-users-result.dto';
+import { CreateUserResponse } from './dto/create-user-response.dto';
 
 @Controller('users')
 export class UsersController {
@@ -33,7 +34,9 @@ export class UsersController {
     };
   }
   @MessagePattern({ cmd: 'usersRegister' })
-  async create(@Body() userData: Prisma.UsersCreateInput) {
+  async create(
+    @Body() userData: Prisma.UsersCreateInput,
+  ): Promise<CreateUserResponse> {
     const createUser = await this.usersService.create(userData);
 
     return createUser;

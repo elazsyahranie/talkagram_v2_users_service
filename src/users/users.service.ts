@@ -19,6 +19,7 @@ import Redis from 'ioredis';
 dotenv.config();
 import { RpcException } from '@nestjs/microservices';
 import { GetUserResult, GetUsersResult } from './dto/get-users-result.dto';
+import { CreateUserResponse } from './dto/create-user-response.dto';
 // import { GetUsersResult } from './dto/get-users-result.dto';
 // import { CreateUserDto } from './dto/create-user.dto';
 
@@ -33,7 +34,9 @@ export class UsersService {
     @Inject('REDIS_CLIENT') private readonly redis: Redis,
   ) {}
 
-  async create(requestBody: Prisma.UsersCreateInput) {
+  async create(
+    requestBody: Prisma.UsersCreateInput,
+  ): Promise<CreateUserResponse> {
     let { first_name, middle_name, last_name } = requestBody;
     requestBody.name =
       `${first_name ? first_name : ''} ${middle_name ? middle_name : ''} ${last_name ? last_name : ''}`.trim();
@@ -86,9 +89,16 @@ export class UsersService {
       data: requestBody,
     });
 
+    const token = await this.jwtService.signAsync({
+      id: user_id,
+      name: createUser.name,
+      role: createUser.role,
+      email: createUser.email,
+    });
+
     this.logger.log('User created!', 'UsersService');
 
-    return { user_id, name: createUser.name, email: createUser.email };
+    return { user_id, name: createUser.name, email: createUser.email, token };
   }
 
   async login(requestBody: LoginUserDto) {

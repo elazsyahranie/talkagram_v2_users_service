@@ -70,6 +70,12 @@ export class UsersController {
     return this.usersService.findOne(id);
   }
 
+  @MessagePattern({ cmd: 'usersGetDetailsMultipleIds' })
+  findMultiple(@Body() id: string[]) {
+    // this.logger.log(`User id:${id} fetched`, 'UsersService');
+    return this.usersService.findMultiple(id);
+  }
+
   /* 
     Sending a competely blank form-data would throw error message
     This could be handled by either frontend (not sending the data to API if the form is completely blank)

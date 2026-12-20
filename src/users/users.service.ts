@@ -18,8 +18,13 @@ import * as dotenv from 'dotenv';
 import Redis from 'ioredis';
 dotenv.config();
 import { RpcException } from '@nestjs/microservices';
-import { GetUserResult, GetUsersResult } from './dto/get-users-result.dto';
+import {
+  GetUserResult,
+  GetUsersResult,
+  UserData,
+} from './dto/get-users-result.dto';
 import { CreateUserResponse } from './dto/create-user-response.dto';
+import { NOT_FOUND } from 'src/common/constants/app.constants';
 // import { GetUsersResult } from './dto/get-users-result.dto';
 // import { CreateUserDto } from './dto/create-user.dto';
 
@@ -335,6 +340,37 @@ export class UsersService {
     return {
       data,
     };
+  }
+
+  async findMultiple(ids: string[]): Promise<UserData[]> {
+    const data = await this.databaseService.users.findMany({
+      where: {
+        id: {
+          in: ids,
+        },
+      },
+      // omit: { password: true, createdAt: true, updatedAt: true },
+      select: {
+        id: true,
+        first_name: true,
+        middle_name: true,
+        last_name: true,
+        name: true,
+        username: true,
+        email: true,
+        phone: true,
+        role: true,
+        about: true,
+      },
+    });
+    if (!data.length) {
+      throw new RpcException({
+        code: 5,
+        message: NOT_FOUND,
+      });
+    }
+
+    return data;
   }
 
   // Sekarang tambahkan logic nya untuk hapus data yang di cache

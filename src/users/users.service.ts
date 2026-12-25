@@ -24,7 +24,8 @@ import {
   UserData,
 } from './dto/get-users-result.dto';
 import { CreateUserResponse } from './dto/create-user-response.dto';
-import { NOT_FOUND } from 'src/common/constants/app.constants';
+import { NOT_FOUND, SUCCESS } from 'src/common/constants/app.constants';
+import { UpdateUserResponse } from './dto/update-user-response.dto';
 // import { GetUsersResult } from './dto/get-users-result.dto';
 // import { CreateUserDto } from './dto/create-user.dto';
 
@@ -103,7 +104,14 @@ export class UsersService {
 
     this.logger.log('User created!', 'UsersService');
 
-    return { user_id, name: createUser.name, email: createUser.email, token };
+    return {
+      user_id,
+      name: createUser.name,
+      email: createUser.email,
+      // username: createUser.username,
+      // phone: createUser.phone,
+      token,
+    };
   }
 
   async login(requestBody: LoginUserDto) {
@@ -373,16 +381,15 @@ export class UsersService {
     return data;
   }
 
-  // Sekarang tambahkan logic nya untuk hapus data yang di cache
   async update(
     id: string,
     user: Prisma.UsersUpdateInput,
     // profile?: Express.Multer.File,
     // header?: Express.Multer.File,
-  ) {
+  ): Promise<UpdateUserResponse> {
     // Send response if the form-data being sent is blank
     if (!user) {
-      return { status: 'success' };
+      return { status: SUCCESS, data: { name: '' } };
     }
 
     const findUser = await this.databaseService.users.findUnique({
@@ -411,15 +418,17 @@ export class UsersService {
     const cacheKey = `user:${id}`;
     await this.redis.del(cacheKey);
 
-    await this.databaseService.users.update({
+    const updateUser = await this.databaseService.users.update({
       where: { id },
       data: user,
     });
 
     this.logger.log('User updated!', 'UsersService');
 
+    /* Return data name nya aja di sini */
     return {
-      status: 'success',
+      status: SUCCESS,
+      data: { name: updateUser.name ? updateUser.name : '' },
     };
   }
 

@@ -405,10 +405,18 @@ export class UsersService {
       });
     }
 
-    // Selesaikan yang ini ya, buat agar bisa kosong semua
     let { first_name, middle_name, last_name } = user;
+    // user.name =
+    //   `${first_name ? first_name : findUser.first_name ? findUser.first_name : ''} ${middle_name ? middle_name : findUser.middle_name ? findUser.middle_name : ''} ${last_name ? last_name : findUser.last_name ? findUser.last_name : ''}`.trim();
+    /* 
+      Nanti di frontend dibuat supaya by default, data asli dari
+      first_name, middle_name dan last_name ada di form kalau tidak diubah,
+      jadi agar lebih gampang di backend nya
+    */
     user.name =
-      `${first_name ? first_name : findUser.first_name ? findUser.first_name : ''} ${middle_name ? middle_name : findUser.middle_name ? findUser.middle_name : ''} ${last_name ? last_name : findUser.last_name ? findUser.last_name : ''}`.trim();
+      `${first_name ? first_name : ''} ${middle_name ? middle_name : ''} ${last_name ? last_name : ''}`
+        .replace(/\s+/g, ' ')
+        .trim();
 
     // Update password only if it's sent
     if (user.password) user.password = await bcrypt.hash(user.password, 10);
